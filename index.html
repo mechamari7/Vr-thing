@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS // VR Hacker Rain & Discord</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #000500;
+      font-family: 'Courier New', Courier, monospace;
+    }
+    #rainCanvas {
+      display: none;
+    }
+    #enter-vr-overlay {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: #002b00;
+      color: #00ff41;
+      border: 2px solid #00ff41;
+      padding: 14px 24px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 255, 65, 0.5);
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    #enter-vr-overlay:hover {
+      background: #00ff41;
+      color: #000;
+      box-shadow: 0 0 28px rgba(0, 255, 65, 0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="rainCanvas" width="2048" height="1024"></canvas>
+  <button id="enter-vr-overlay">ENTER VR</button>
+
+  <a-scene id="scene"
+           background="color: #000400"
+           fog="type: exponential; color: #000800; density: 0.035"
+           renderer="antialias: true; highRefreshRate: true; colorManagement: true"
+           xr-mode-ui="enabled: true">
+
+    <a-assets>
+      <canvas id="matrix-tex" width="2048" height="1024"></canvas>
+    </a-assets>
+
+    <!-- Player Rig & Quest Controllers -->
+    <a-entity id="rig" position="0 0 0">
+      <a-camera id="player-cam" position="0 1.35 0" look-controls="pointerLockEnabled: false">
+        <a-cursor fuse="false" color="#00ff41" scale="0.6 0.6 0.6" raycaster="objects: .clickable"></a-cursor>
+      </a-camera>
+      <a-entity id="left-hand" laser-controls="hand: left" raycaster="objects: .clickable; far: 15" line="color: #00ff41; opacity: 0.85"></a-entity>
+      <a-entity id="right-hand" laser-controls="hand: right" raycaster="objects: .clickable; far: 15" line="color: #00ff41; opacity: 0.85"></a-entity>
+    </a-entity>
+
+    <!-- Ambient & Point Lighting -->
+    <a-light type="ambient" color="#003b0f" intensity="0.7"></a-light>
+    <a-light type="point" id="main-glow" color="#00ff41" intensity="1.2" position="0 2.5 -1.5" distance="12"></a-light>
+
+    <!-- 360-Degree High-Res Falling Hacker Rain Cylinder -->
+    <a-cylinder id="rain-cylinder" radius="14" height="20" segments-radial="64" open-ended="true" side="back"
+                material="shader: flat; src: #rainCanvas; transparent: true; opacity: 0.92">
+    </a-cylinder>
+
+    <!-- Inner Subtle Matrix Ring -->
+    <a-cylinder id="inner-rain" radius="9" height="14" segments-radial="48" open-ended="true" side="back"
+                rotation="0 90 0"
+                material="shader: flat; src: #rainCanvas; transparent: true; opacity: 0.25">
+    </a-cylinder>
+
+    <!-- Neon Cyber Grid Floor & Solid Base -->
+    <a-plane rotation="-90 0 0" width="32" height="32" position="0 -0.01 0" color="#000800" material="shader: flat"></a-plane>
+    <a-plane id="grid-floor" rotation="-90 0 0" width="32" height="32" segments-width="32" segments-height="32"
+             material="wireframe: true; color: #00ff41; opacity: 0.28">
+    </a-plane>
+
+    <!-- Floating Matrix Data Cubes -->
+    <a-entity id="floating-cubes">
+      <a-box position="-4.5 3.2 -5" width="0.4" height="0.4" depth="0.4" color="#00ff41" material="wireframe: true"
+             animation="property: rotation; to: 360 360 0; loop: true; dur: 14000; easing: linear"></a-box>
+      <a-box position="4.8 3.6 -4.5" width="0.5" height="0.5" depth="0.5" color="#00ff41" material="wireframe: true"
+             animation="property: rotation; to: -360 360 0; loop: true; dur: 16000; easing: linear"></a-box>
+      <a-octahedron position="-3.5 1.8 3.5" radius="0.35" color="#00ff41" material="wireframe: true"
+                    animation="property: rotation; to: 0 360 360; loop: true; dur: 12000; easing: linear"></a-octahedron>
+      <a-octahedron position="3.8 2.2 3.2" radius="0.35" color="#00ff41" material="wireframe: true"
+                    animation="property: rotation; to: 360 0 360; loop: true; dur: 13000; easing: linear"></a-octahedron>
+    </a-entity>
+
+    <!-- Curved Cyber Desk -->
+    <a-entity id="cyber-desk" position="0 0.72 -1.15">
+      <a-box width="2.2" height="0.06" depth="0.75" color="#031203" material="roughness: 0.3; metalness: 0.8"></a-box>
+      <a-box width="2.22" height="0.015" depth="0.77" position="0 0 0" color="#00ff41" material="shader: flat; opacity: 0.5"></a-box>
+      <!-- Desk Legs -->
+      <a-box width="0.06" height="0.72" depth="0.65" position="-0.95 -0.36 0" color="#020a02"></a-box>
+      <a-box width="0.06" height="0.72" depth="0.65" position="0.95 -0.36 0" color="#020a02"></a-box>
+
+      <!-- Glowing Keyboard Prop -->
+      <a-entity position="0 0.045 0.08" rotation="-6 0 0">
+        <a-box width="0.56" height="0.02" depth="0.2" color="#081f08"></a-box>
+        <a-plane width="0.52" height="0.16" rotation="-90 0 0" position="0 0.012 0" color="#00ff41"
+                 material="wireframe: true; opacity: 0.7"></a-plane>
+      </a-entity>
+
+      <!-- Hacker Coffee Mug Prop -->
+      <a-entity position="0.68 0.09 0.05">
+        <a-cylinder radius="0.05" height="0.12" color="#051a05"></a-cylinder>
+        <a-torus radius="0.05" radius-tubular="0.004" rotation="90 0 0" position="0 0.055 0" color="#00ff41" material="shader: flat"></a-torus>
+        <a-torus radius="0.03" radius-tubular="0.008" position="0.05 0 0" color="#00ff41"></a-torus>
+      </a-entity>
+
+      <!-- Mini Hologram Globe on Left Side of Desk -->
+      <a-entity position="-0.72 0.22 0.02">
+        <a-cylinder radius="0.09" height="0.02" position="0 -0.18 0" color="#003300"></a-cylinder>
+        <a-sphere radius="0.11" color="#00ff41" material="wireframe: true; opacity: 0.85"
+                  animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear"></a-sphere>
+      </a-entity>
+    </a-entity>
+
+    <!-- ========================================== -->
+    <!-- CENTER PANEL: MAIN DISCORD & COMMAND RELAY -->
+    <!-- ========================================== -->
+    <a-curvedimage id="center-frame" position="0 1.45 0" height="1.65" radius="2.4" segments-radial="48"
+                   theta-length="66" theta-start="147" color="#031203"
+                   material="opacity: 0.92; side: double">
+    </a-curvedimage>
+
+    <a-entity id="center-terminal" position="0 1.45 -2.28">
+      <!-- Top Status Header -->
+      <a-text id="header-text" value="[ NEXUS // DISCORD COMMS TERMINAL ]" position="0 0.72 0.02"
+              align="center" color="#00ff41" width="3.1" font="monoid"></a-text>
+      <a-text id="clock-text" value="SYS TIME: 00:00:00" position="0 0.56 0.02"
+              align="center" color="#80ff9e" width="2.1" font="monoid"></a-text>
+
+      <!-- Main Screen Display -->
+      <a-plane width="2.1" height="0.92" position="0 0.02 0.01" color="#000a00" material="shader: flat"></a-plane>
+      <a-text id="terminal-log"
+              value="> LINK STATUS: ONLINE (HTTPS WEBXR)
+> DISCORD RELAY: READY
+> TIP: LAUNCH DISCORD IN QUEST BROWSER
+  AND SNAP WINDOW OVER THIS TERMINAL.
+> CLICK BUTTONS BELOW TO INTERACT."
+              position="-0.96 0.34 0.03" width="1.95" color="#00ff41" font="monoid" wrap-count="44" baseline="top">
+      </a-text>
+
+      <!-- Action Buttons Row -->
+      <a-box id="btn-discord" class="clickable" position="-0.55 -0.60 0.04" width="0.95" height="0.20" depth="0.04" color="#003800">
+        <a-text value="LAUNCH DISCORD" align="center" position="0 0 0.03" color="#00ff41" width="2.1" font="monoid"></a-text>
+      </a-box>
+
+      <a-box id="btn-ping" class="clickable" position="0.55 -0.60 0.04" width="0.95" height="0.20" depth="0.04" color="#003800">
+        <a-text value="SCAN NETWORK" align="center" position="0 0 0.03" color="#00ff41" width="2.1" font="monoid"></a-text>
+      </a-box>
+    </a-entity>
+
+    <!-- ========================================== -->
+    <!-- LEFT PANEL: THEME & RAIN CONTROLS          -->
+    <!-- ========================================== -->
+    <a-entity id="left-panel" position="-2.05 1.45 -1.15" rotation="0 55 0">
+      <a-plane width="1.35" height="1.45" color="#031203" material="opacity: 0.92; side: double"></a-plane>
+      <a-plane width="1.39" height="1.49" position="0 0 -0.01" color="#00ff41" material="wireframe: true; opacity: 0.6"></a-plane>
+
+      <a-text value="[ MATRIX CONTROLS ]" position="0 0.58 0.02" align="center" color="#00ff41" width="2.2" font="monoid"></a-text>
+
+      <!-- Color Theme Buttons -->
+      <a-box id="btn-theme-green" class="clickable" position="0 0.32 0.03" width="1.05" height="0.16" depth="0.03" color="#003b00">
+        <a-text value="THEME: MATRIX GREEN" align="center" position="0 0 0.02" color="#00ff41" width="1.8" font="monoid"></a-text>
+      </a-box>
+
+      <a-box id="btn-theme-cyan" class="clickable" position="0 0.10 0.03" width="1.05" height="0.16" depth="0.03" color="#002b36">
+        <a-text value="THEME: CYBER CYAN" align="center" position="0 0 0.02" color="#00f0ff" width="1.8" font="monoid"></a-text>
+      </a-box>
+
+      <a-box id="btn-theme-red" class="clickable" position="0 -0.12 0.03" width="1.05" height="0.16" depth="0.03" color="#360000">
+        <a-text value="THEME: RED ALERT" align="center" position="0 0 0.02" color="#ff2a2a" width="1.8" font="monoid"></a-text>
+      </a-box>
+
+      <!-- Speed Toggle Button -->
+      <a-box id="btn-speed" class="clickable" position="0 -0.38 0.03" width="1.05" height="0.18" depth="0.03" color="#003b00">
+        <a-text id="speed-label" value="RAIN SPEED: NORMAL" align="center" position="0 0 0.02" color="#00ff41" width="1.8" font="monoid"></a-text>
+      </a-box>
+    </a-entity>
+
+    <!-- ========================================== -->
+    <!-- RIGHT PANEL: SYNTH AUDIO & SYSTEM STATS    -->
+    <!-- ========================================== -->
+    <a-entity id="right-panel" position="2.05 1.45 -1.15" rotation="0 -55 0">
+      <a-plane width="1.35" height="1.45" color="#031203" material="opacity: 0.92; side: double"></a-plane>
+      <a-plane width="1.39" height="1.49" position="0 0 -0.01" color="#00ff41" material="wireframe: true; opacity: 0.6"></a-plane>
+
+      <a-text value="[ AUDIO & TELEMETRY ]" position="0 0.58 0.02" align="center" color="#00ff41" width="2.2" font="monoid"></a-text>
+
+      <a-text id="stats-text"
+              value="CPU CORE: 98.4%
+ENCRYPTION: AES-256
+KATAKANA STREAM: ACTIVE
+AUDIO SYNTH: STANDBY"
+              position="-0.56 0.36 0.02" width="1.75" color="#80ff9e" font="monoid" wrap-count="28" baseline="top">
+      </a-text>
+
+      <!-- Synth Ambient Drone Toggle -->
+      <a-box id="btn-audio" class="clickable" position="0 -0.22 0.03" width="1.05" height="0.20" depth="0.03" color="#003b00">
+        <a-text id="audio-label" value="CYBER DRONE: OFF" align="center" position="0 0 0.02" color="#00ff41" width="1.8" font="monoid"></a-text>
+      </a-box>
+
+      <!-- Clear Terminal Button -->
+      <a-box id="btn-clear" class="clickable" position="0 -0.48 0.03" width="1.05" height="0.16" depth="0.03" color="#003b00">
+        <a-text value="RESET TERMINAL" align="center" position="0 0 0.02" color="#00ff41" width="1.8" font="monoid"></a-text>
+      </a-box>
+    </a-entity>
+
+  </a-scene>
+
+  <script>
+    // ==========================================
+    // 1. ENTER VR BUTTON & SCENE SETUP
+    // ==========================================
+    const scene = document.getElementById("scene");
+    const enterVrBtn = document.getElementById("enter-vr-overlay");
+
+    enterVrBtn.addEventListener("click", () => {
+      if (scene && scene.enterVR) {
+        scene.enterVR();
+      }
+    });
+
+    scene.addEventListener("enter-vr", () => {
+      enterVrBtn.style.display = "none";
+    });
+
+    scene.addEventListener("exit-vr", () => {
+      enterVrBtn.style.display = "block";
+    });
+
+    // ==========================================
+    // 2. HIGH-RES KATAKANA & MATRIX RAIN ENGINE
+    // ==========================================
+    const canvas = document.getElementById("rainCanvas");
+    const ctx = canvas.getContext("2d");
+    const rainCylinder = document.getElementById("rain-cylinder");
+    const innerRain = document.getElementById("inner-rain");
+
+    // Half-width Katakana + Numbers + Hacker Symbols
+    const katakana = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ";
+    const latin = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$+-*/=%#&_@<>[]{}";
+    const chars = katakana + latin;
+
+    const fontSize = 22;
+    const columns = Math.floor(canvas.width / fontSize);
+    const drops = Array(columns).fill(1).map(() => Math.floor(Math.random() * -40));
+
+    let activeColor = "#00ff41";
+    let brightHeadColor = "#ccffd9";
+    let rainDelay = 35;
+    let rainInterval = null;
+
+    function drawHackerRain() {
+      ctx.fillStyle = "rgba(0, 5, 0, 0.09)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.font = "bold " + fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars.charAt(Math.floor(Math.random() * chars.length));
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        // Brighter leading character at the tip of each rain stream
+        ctx.fillStyle = brightHeadColor;
+        ctx.fillText(text, x, y);
+
+        // Previous character in main theme color
+        if (drops[i] > 1) {
+          const prevText = chars.charAt(Math.floor(Math.random() * chars.length));
+          ctx.fillStyle = activeColor;
+          ctx.fillText(prevText, x, (drops[i] - 1) * fontSize);
+        }
+
+        if (y > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+
+      [rainCylinder, innerRain].forEach(cyl => {
+        const mesh = cyl.getObject3D("mesh");
+        if (mesh && mesh.material && mesh.material.map) {
+          mesh.material.map.needsUpdate = true;
+        }
+      });
+    }
+
+    function startRainLoop() {
+      if (rainInterval) clearInterval(rainInterval);
+      rainInterval = setInterval(drawHackerRain, rainDelay);
+    }
+
+    startRainLoop();
+
+    // ==========================================
+    // 3. LIVE CLOCK & TELEMETRY UPDATER
+    // ==========================================
+    const clockText = document.getElementById("clock-text");
+    const statsText = document.getElementById("stats-text");
+    let audioPlaying = false;
+
+    setInterval(() => {
+      const now = new Date();
+      clockText.setAttribute("value", "SYS TIME: " + now.toLocaleTimeString());
+
+      const cpu = (92 + Math.random() * 7.8).toFixed(1);
+      const audioState = audioPlaying ? "ONLINE (60HZ)" : "STANDBY";
+      statsText.setAttribute(
+        "value",
+        `CPU CORE: ${cpu}%
+ENCRYPTION: AES-256
+KATAKANA STREAM: ACTIVE
+AUDIO SYNTH: ${audioState}`
+      );
+    }, 1000);
+
+    // ==========================================
+    // 4. WEB AUDIO CYBERPUNK SYNTH DRONE
+    // ==========================================
+    let audioCtx = null;
+    let osc1 = null;
+    let osc2 = null;
+    let gainNode = null;
+
+    function toggleCyberAudio() {
+      const audioLabel = document.getElementById("audio-label");
+      if (!audioPlaying) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        osc1 = audioCtx.createOscillator();
+        osc2 = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+
+        osc1.type = "sawtooth";
+        osc1.frequency.setValueAtTime(55, audioCtx.currentTime); // Deep A1 drone
+
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(110.5, audioCtx.currentTime); // Subtle detuned harmonic
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(180, audioCtx.currentTime);
+
+        gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc1.start();
+        osc2.start();
+        audioPlaying = true;
+        audioLabel.setAttribute("value", "CYBER DRONE: ON");
+        logToTerminal("> CYBERPUNK AMBIENT SYNTH ACTIVATED.");
+      } else {
+        if (osc1) osc1.stop();
+        if (osc2) osc2.stop();
+        if (audioCtx) audioCtx.close();
+        audioPlaying = false;
+        audioLabel.setAttribute("value", "CYBER DRONE: OFF");
+        logToTerminal("> AUDIO SYNTH MUTED.");
+      }
+    }
+
+    // ==========================================
+    // 5. INTERACTIVE BUTTONS & THEME SWITCHER
+    // ==========================================
+    const terminalLog = document.getElementById("terminal-log");
+
+    function logToTerminal(newLine) {
+      const current = terminalLog.getAttribute("value");
+      const lines = current.split("
+");
+      if (lines.length >= 6) {
+        lines.shift();
+      }
+      lines.push(newLine);
+      terminalLog.setAttribute("value", lines.join("
+"));
+    }
+
+    function applyTheme(mainHex, headHex, name) {
+      activeColor = mainHex;
+      brightHeadColor = headHex;
+      document.getElementById("grid-floor").setAttribute("material", "wireframe: true; color: " + mainHex + "; opacity: 0.28");
+      document.getElementById("main-glow").setAttribute("color", mainHex);
+      document.getElementById("header-text").setAttribute("color", mainHex);
+      terminalLog.setAttribute("color", mainHex);
+      enterVrBtn.style.color = mainHex;
+      enterVrBtn.style.borderColor = mainHex;
+      logToTerminal("> THEME SWITCHED TO " + name + ".");
+    }
+
+    // Add hover glow to all clickable buttons
+    document.querySelectorAll(".clickable").forEach(btn => {
+      const origColor = btn.getAttribute("color");
+      btn.addEventListener("mouseenter", () => {
+        btn.setAttribute("scale", "1.05 1.05 1.05");
+        btn.setAttribute("color", "#006600");
+      });
+      btn.addEventListener("mouseleave", () => {
+        btn.setAttribute("scale", "1 1 1");
+        btn.setAttribute("color", origColor);
+      });
+    });
+
+    // Launch Discord
+    document.getElementById("btn-discord").addEventListener("click", () => {
+      logToTerminal("> OPENING DISCORD WEB APP...");
+      window.open("https://discord.com/app", "_blank");
+    });
+
+    // Scan Network Simulation
+    document.getElementById("btn-ping").addEventListener("click", () => {
+      const ping = Math.floor(12 + Math.random() * 24);
+      logToTerminal(`> PING DISCORD GATEWAY: ${ping}ms [OK]`);
+    });
+
+    // Theme Buttons
+    document.getElementById("btn-theme-green").addEventListener("click", () => {
+      applyTheme("#00ff41", "#ccffd9", "MATRIX GREEN");
+    });
+
+    document.getElementById("btn-theme-cyan").addEventListener("click", () => {
+      applyTheme("#00f0ff", "#d9fcff", "CYBER CYAN");
+    });
+
+    document.getElementById("btn-theme-red").addEventListener("click", () => {
+      applyTheme("#ff2a2a", "#ffd6d6", "RED ALERT");
+    });
+
+    // Rain Speed Toggle
+    let speedMode = 0; // 0 = Normal, 1 = Hyper, 2 = Slow
+    document.getElementById("btn-speed").addEventListener("click", () => {
+      speedMode = (speedMode + 1) % 3;
+      const speedLabel = document.getElementById("speed-label");
+      if (speedMode === 0) {
+        rainDelay = 35;
+        speedLabel.setAttribute("value", "RAIN SPEED: NORMAL");
+        logToTerminal("> RAIN VELOCITY: NORMAL");
+      } else if (speedMode === 1) {
+        rainDelay = 15;
+        speedLabel.setAttribute("value", "RAIN SPEED: HYPER");
+        logToTerminal("> RAIN VELOCITY: OVERDRIVE");
+      } else {
+        rainDelay = 75;
+        speedLabel.setAttribute("value", "RAIN SPEED: MATRIX");
+        logToTerminal("> RAIN VELOCITY: BULLET-TIME");
+      }
+      startRainLoop();
+    });
+
+    // Audio Toggle
+    document.getElementById("btn-audio").addEventListener("click", toggleCyberAudio);
+
+    // Reset Terminal
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      terminalLog.setAttribute(
+        "value",
+        "> TERMINAL BUFFER CLEARED.
+> DISCORD RELAY: STANDBY
+> READY FOR COMMANDS."
+      );
+    });
+  </script>
+</body>
+</html>
